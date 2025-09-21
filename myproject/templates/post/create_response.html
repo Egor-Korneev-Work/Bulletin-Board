@@ -1,0 +1,25 @@
+{% extends 'flatpages/base.html' %}
+
+{% block title %}Откликнуться{% endblock %}
+
+{% block content %}
+<div class="container my-5">
+    <div class="row justify-content-center">
+        <div class="col-md-8 col-lg-6">
+            <div class="card shadow-sm">
+                <div class="card-header bg-primary text-white text-center">
+                    <h4><i class="fas fa-comment-dots me-2"></i>Откликнуться на "{{ post.title }}"</h4>
+                </div>
+                <div class="card-body">
+                    <form method="post">
+                        {% csrf_token %}
+                        {{ form.as_p }}
+                        <button type="submit" class="btn btn-success">Отправить отклик</button>
+                        <a href="{{ post.get_absolute_url }}" class="btn btn-secondary">Отмена</a>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

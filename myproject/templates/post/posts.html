@@ -1,0 +1,115 @@
+{% extends 'flatpages/base.html' %}
+
+{% block title %}{{ posts.title }} — Объявления{% endblock %}
+
+{% block content %}
+<div class="container my-5">
+    <div class="row">
+        <!-- Основная колонка с объявлением -->
+        <div class="col-lg-8 mb-4">
+            <div class="card shadow-sm border-0">
+                <div class="card-body p-4">
+
+                    <!-- Заголовок -->
+                    <h1 class="card-title fs-2 text-dark mb-3">{{ posts.title }}</h1>
+
+                    <!-- Категория -->
+                    <div class="mb-3">
+                        <span class="badge bg-primary">{{ posts.get_category_display }}</span>
+                    </div>
+
+                    <!-- Информация об авторе и дате -->
+                    <div class="d-flex align-items-center text-muted mb-4 pb-3 border-bottom">
+                        <!-- ✅ ИСПРАВЛЕНО: НЕТ ПЕРЕНОСОВ, НЕТ ПРОБЕЛОВ ВНУТРИ src -->
+                        <img src="https://ui-avatars.com/api/?name={{ posts.author.email }}&background=007bff&color=ffffff" alt="Автор" class="rounded-circle me-3" width="40" height="40">
+                        <div>
+                            <strong>{{ posts.author.email }}</strong><br>
+                            <small class="text-secondary">
+                                <i class="fas fa-clock me-1"></i>
+                                {{ posts.created_at|date:"d F Y в H:i" }}
+                            </small>
+                        </div>
+                    </div>
+
+                    <!-- Содержимое объявления -->
+                    <div class="card-text fs-5 lh-base">
+                        {{ posts.content|linebreaks }}
+                    </div>
+
+                    <!-- Кнопка "Оставить отклик" (только для авторизованных) -->
+                    {% if user.is_authenticated %}
+                        <hr class="my-4">
+                        <h4 class="mb-3"><i class="fas fa-comment me-2"></i>Оставить отклик</h4>
+                        <form method="post" action="{% url 'create_response' posts.id %}">
+                            {% csrf_token %}
+                            <div class="mb-3">
+                                <label for="{{ form.text.id_for_label }}" class="form-label">Ваш отклик *</label>
+                                {{ form.text }}
+                                {% if form.text.errors %}
+                                    <div class="text-danger small mt-1">
+                                        {% for error in form.text.errors %}
+                                            <strong>{{ error }}</strong><br>
+                                        {% endfor %}
+                                    </div>
+                                {% endif %}
+                            </div>
+                            <button type="submit" class="btn btn-success">
+                                <i class="fas fa-paper-plane me-1"></i>Отправить отклик
+                            </button>
+                        </form>
+                    {% else %}
+                        <hr class="my-4">
+                        <div class="alert alert-info">
+                            <i class="fas fa-lock me-2"></i>
+                            Чтобы оставить отклик, <a href="{% url 'login' %}?next={{ request.path }}">войдите</a>.
+                        </div>
+                    {% endif %}
+
+                </div>
+            </div>
+        </div>
+
+        <!-- Колонка с откликами (справа) -->
+        <div class="col-lg-4">
+            <div class="card shadow-sm h-100">
+                <div class="card-header bg-light border-0">
+                    <h5 class="mb-0">
+                        <i class="fas fa-comments me-2"></i>
+                        Отклики
+                        <span class="badge bg-primary">{{ posts.responses.count }}</span>
+                    </h5>
+                </div>
+                <div class="card-body overflow-auto" style="max-height: 500px;">
+
+                    {% if posts.responses.exists %}
+                        {% for response in posts.responses.all %}
+                            <div class="border-bottom pb-3 mb-3">
+                                <div class="d-flex align-items-start">
+                                    <img src="https://ui-avatars.com/api/?name={{ response.author.email }}&background=6c757d&color=ffffff" alt="{{ response.author.email }}" class="rounded-circle me-3" width="36" height="36">
+                                    <div class="flex-grow-1">
+                                        <strong>{{ response.author.email }}</strong>
+                                        <small class="text-muted d-block">
+                                            <i class="fas fa-clock me-1"></i>
+                                            {{ response.created_at|date:"d M Y H:i" }}
+                                        </small>
+                                        {% if response.is_accepted %}
+                                            <span class="badge bg-success">✅ Принят</span>
+                                        {% endif %}
+                                        <p class="mt-2 mb-0">{{ response.text|linebreaks }}</p>
+                                    </div>
+                                </div>
+                            </div>
+                        {% endfor %}
+                    {% else %}
+                        <div class="text-center text-muted py-4">
+                            <i class="fas fa-comment-slash fa-2x mb-2"></i>
+                            <p>Пока нет откликов. Будьте первыми!</p>
+                        </div>
+                    {% endif %}
+
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

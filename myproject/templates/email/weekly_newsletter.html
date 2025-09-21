@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <title>Новые объявления</title>
+</head>
+<body style="font-family: Arial, sans-serif; line-height: 1.6; color: #333; padding: 20px; background-color: #f7f7f7;">
+    <div style="max-width: 600px; margin: 0 auto; background-color: white; padding: 30px; border-radius: 8px; box-shadow: 0 2px 10px rgba(0,0,0,0.1);">
+        <h2 style="color: #007bff;">Новые объявления за прошлую неделю</h2>
+        <p>Здравствуйте, {{ user.username }}!</p>
+        <p>С {{ week_start }} по {{ week_end }} было опубликовано <strong>{{ post_count }}</strong> новых объявлений:</p>
+
+        <ul style="padding-left: 20px; margin: 20px 0;">
+            {% for post in posts %}
+                <li style="margin-bottom: 10px;">
+                    <a href="https://ваш-сайт.рф/post/{{ post.id }}/" style="color: #007bff; text-decoration: none; font-weight: bold;">
+                        {{ post.title }}
+                    </a>
+                    <br>
+                    <small style="color: #666;">Опубликовано: {{ post.created_at|date:"d M Y H:i" }}</small>
+                </li>
+            {% empty %}
+                <li>Новых объявлений не было.</li>
+            {% endfor %}
+        </ul>
+
+        <p style="margin-top: 30px; color: #666; font-size: 0.9em;">
+            С уважением,<br>
+            Команда Объявлений
+        </p>
+    </div>
+</body>
+</html>
